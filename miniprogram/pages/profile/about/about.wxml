@@ -1,0 +1,20 @@
+<view class="container">
+    <view class="header">
+        <image class="logo" src="/images/app-icon.png" mode="aspectFit"/>
+        <text class="app-name">Identity水友（社区）团</text>
+        <text class="version">v{{version}}</text>
+    </view>
+    <view class="section">
+        <view class="cell">
+            <text class="cell-label">版本号</text>
+            <text class="cell-value">v{{version}}</text>
+        </view>
+        <view class="cell">
+            <text class="cell-label">更新时间</text>
+            <text class="cell-value">{{updateTime}}</text>
+        </view>
+    </view>
+    <view class="footer">
+        <text class="copyright">Copyright © 2025 IDENTITY Inc. All rights reserved.</text>
+    </view>
+</view>

@@ -1,0 +1,120 @@
+<wxs src="./index.wxs" module="util" />
+<view class="container">
+    <view class="notice-bar" wx:if="{{notice}}">
+        <view class="notice-dot"></view>
+        <swiper autoplay circular vertical class="notice-swiper" interval="3000">
+            <swiper-item>
+                <text class="notice-text">{{notice}}</text>
+            </swiper-item>
+        </swiper>
+    </view>
+    <view class="action-section">
+        <view bindtap="onQuickJoin" class="action-card quick-join">
+            <view class="action-icon">
+                <text class="action-icon-text">→</text>
+            </view>
+            <view class="action-content">
+                <text class="action-title">快速加入</text>
+                <text class="action-desc">浏览活动，立即报名</text>
+            </view>
+            <text class="action-arrow">→</text>
+        </view>
+        <view bindtap="onLeaderClick" class="action-card leader">
+            <view class="action-icon">
+                <text class="action-icon-text">★</text>
+            </view>
+            <view class="action-content">
+                <text class="action-title">我是团长</text>
+                <text class="action-desc">创建活动，招募队友</text>
+            </view>
+            <text class="action-arrow">→</text>
+        </view>
+    </view>
+    <view class="tools-section">
+        <view class="section-title">常用工具</view>
+        <view class="tools-grid">
+            <view bindtap="goToCalendar" class="tool-item">
+                <view class="tool-icon-box">
+                    <view class="icon-calendar">
+                        <view class="cal-top"></view>
+                        <view class="cal-body"></view>
+                    </view>
+                </view>
+                <text class="tool-name">活动日历</text>
+            </view>
+            <view bindtap="goToCharacters" class="tool-item">
+                <view class="tool-icon-box">
+                    <view class="icon-user">
+                        <view class="user-head"></view>
+                        <view class="user-body"></view>
+                    </view>
+                </view>
+                <text class="tool-name">角色管理</text>
+            </view>
+            <view bindtap="goToActivities" class="tool-item">
+                <view class="tool-icon-box">
+                    <view class="icon-list">
+                        <view class="list-line"></view>
+                        <view class="list-line"></view>
+                        <view class="list-line"></view>
+                    </view>
+                </view>
+                <text class="tool-name">我的活动</text>
+            </view>
+            <view bindtap="goToMessages" class="tool-item">
+                <view class="tool-icon-box">
+                    <view class="icon-bell">
+                        <view class="bell-top"></view>
+                        <view class="bell-dot"></view>
+                    </view>
+                </view>
+                <text class="tool-name">消息中心</text>
+            </view>
+        </view>
+    </view>
+    <view class="activity-section">
+        <view class="section-header">
+            <view class="section-title-wrap">
+                <view class="title-dot"></view>
+                <text class="section-title">报名中</text>
+            </view>
+        </view>
+        <scroll-view enhanced scrollY class="activity-scroll" showScrollbar="{{ongoingActivities.length>4}}">
+            <view class="activity-list">
+                <view bindtap="onActivityTap" class="activity-card" data-id="{{item.id}}" wx:for="{{ongoingActivities}}" wx:key="id">
+                    <view class="card-header">
+                        <view class="header-title-row">
+                            <text class="activity-title">{{item.title||item.name}}</text>
+                            <view class="header-tags">
+                                <text class="diff-tag" wx:if="{{item.difficulty}}">{{item.difficulty}}</text>
+                                <text class="loot-tag {{item.loot_type}}">{{item.loot_type==='roll'?'Roll':item.loot_type==='g'?'G':'固'}}</text>
+                            </view>
+                        </view>
+                        <text class="dungeon-subtitle" wx:if="{{item.dungeon}}">{{item.dungeon}}</text>
+                    </view>
+                    <view class="card-body">
+                        <view class="info-item">
+                            <view class="info-icon time-icon"></view>
+                            <text class="time">{{util.formatTime(item.start_time)}}</text>
+                        </view>
+                        <view class="info-item">
+                            <view class="info-icon member-icon"></view>
+                            <text class="members">{{(item.assigned_count||0)}}/{{item.max_members||40}}</text>
+                        </view>
+                    </view>
+                    <view class="card-footer" wx:if="{{item.description}}">
+                        <text class="desc">{{item.description}}</text>
+                    </view>
+                </view>
+            </view>
+        </scroll-view>
+        <view class="empty-state" wx:if="{{ongoingActivities.length===0&&!loading}}">
+            <text class="empty-icon">—</text>
+            <text class="empty-text">暂无进行中活动</text>
+            <button bindtap="goToCalendar" class="empty-btn">去日历看看</button>
+        </view>
+    </view>
+    <view class="loading-state" wx:if="{{loading}}">
+        <text>加载中...</text>
+    </view>
+</view>

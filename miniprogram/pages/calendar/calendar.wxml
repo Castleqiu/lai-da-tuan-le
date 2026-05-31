@@ -1,0 +1,79 @@
+<wxs src="./calendar.wxs" module="util" />
+<view class="calendar-container">
+    <view class="calendar-header">
+        <view class="header-left">
+            <text bindtap="goBack" class="back-btn" wx:if="{{showBack}}">←</text>
+        </view>
+        <view class="month-nav">
+            <text bindtap="onChangeMonth" class="nav-arrow" data-type="prev">‹</text>
+            <text class="current-month">{{currentYear}}年{{currentMonth}}月</text>
+            <text bindtap="onChangeMonth" class="nav-arrow" data-type="next">›</text>
+        </view>
+        <view class="header-right">
+            <view bindtap="goHome" class="home-btn">
+                <view class="icon-home">
+                    <view class="home-roof"></view>
+                    <view class="home-body"></view>
+                </view>
+            </view>
+        </view>
+    </view>
+    <view class="week-header">
+        <text wx:for="['日','一','二','三','四','五','六']" wx:key="index">{{item}}</text>
+    </view>
+    <view class="calendar-grid">
+        <view bindtap="onSelectDate" class="day-cell {{item.month}} {{item.isToday?'today':''}} {{item.date===selectedDate?'selected':''}}" data-date="{{item.date}}" wx:for="{{calendarDays}}" wx:key="index">
+            <text class="day-num">{{item.day}}</text>
+            <view class="day-marks" wx:if="{{item.date&&(item.marks.has_new||item.marks.is_queued||item.marks.is_joined)}}">
+                <view class="dot dot-dark" wx:if="{{item.marks.has_new}}"></view>
+                <view class="dot dot-mid" wx:if="{{item.marks.is_queued}}"></view>
+                <view class="dot dot-light" wx:if="{{item.marks.is_joined}}"></view>
+            </view>
+        </view>
+    </view>
+    <view class="activities-section" wx:if="{{selectedDate}}">
+        <view class="section-title">
+            <view class="title-left">
+                <view class="title-dot"></view>
+                <text>{{selectedDate}}</text>
+            </view>
+            <text class="activity-count" wx:if="{{dayActivities.length>0}}">{{dayActivities.length}}个活动</text>
+        </view>
+        <view class="activity-list" wx:if="{{dayActivities.length>0}}">
+            <view bindtap="onActivityTap" class="activity-card" data-id="{{item.id}}" wx:for="{{dayActivities}}" wx:key="id">
+                <view class="card-header">
+                    <view class="header-title-row">
+                        <text class="activity-title">{{item.title||item.name}}</text>
+                        <view class="header-tags">
+                            <text class="diff-tag" wx:if="{{item.difficulty}}">{{item.difficulty}}</text>
+                            <text class="loot-tag {{item.loot_type}}">{{item.loot_type==='roll'?'Roll':item.loot_type==='g'?'G':'固'}}</text>
+                        </view>
+                    </view>
+                    <text class="dungeon-subtitle" wx:if="{{item.dungeon}}">{{item.dungeon}}</text>
+                </view>
+                <view class="card-body">
+                    <view class="info-item">
+                        <view class="info-icon time-icon"></view>
+                        <text class="time">{{util.formatTime(item.start_time)}}</text>
+                    </view>
+                    <view class="info-item">
+                        <view class="info-icon member-icon"></view>
+                        <text class="members">{{(item.assigned_count||0)}}/{{item.max_members||40}}</text>
+                    </view>
+                </view>
+                <view class="card-footer" wx:if="{{item.description}}">
+                    <text class="desc">{{item.description}}</text>
+                </view>
+            </view>
+        </view>
+        <view class="empty-state" wx:if="{{dayActivities.length===0&&!loading}}">
+            <view class="empty-icon">
+                <view class="icon-calendar-big">
+                    <view class="big-cal-top"></view>
+                    <view class="big-cal-body"></view>
+                </view>
+            </view>
+            <text class="empty-text">该日期暂无活动</text>
+        </view>
+    </view>
+</view>

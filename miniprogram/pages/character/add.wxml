@@ -1,0 +1,89 @@
+<view class="add-container">
+    <view class="form-card">
+        <view class="card-title">{{isEdit?'编辑角色':'添加角色'}}</view>
+        <view class="form-item">
+            <text class="label required">角色名称</text>
+            <input bindinput="onNameInput" class="input" maxlength="12" placeholder="请输入角色名称" value="{{form.name}}"></input>
+        </view>
+        <view class="form-item">
+            <text class="label required">服务器</text>
+            <input bindinput="onServerInput" class="input" maxlength="20" placeholder="请输入服务器" value="{{form.server}}"></input>
+        </view>
+        <view class="form-item">
+            <text class="label required">阵营</text>
+            <view class="radio-group">
+                <view bindtap="onSelectFaction" class="radio {{form.faction==='alliance'?'active alliance':''}}" data-value="alliance">联盟</view>
+                <view bindtap="onSelectFaction" class="radio {{form.faction==='horde'?'active horde':''}}" data-value="horde">部落</view>
+            </view>
+        </view>
+        <view bindtap="{{form.class?'onChangeClass':'onOpenClassPicker'}}" class="form-item">
+            <text class="label required">职业</text>
+            <view class="value-wrap">
+                <block wx:if="{{form.class}}">
+                    <image class="class-icon-small" mode="aspectFit" src="/images/class/{{form.class}}.png"></image>
+                    <text class="value">{{form.class}}</text>
+                </block>
+                <text class="placeholder" wx:else>请选择职业</text>
+            </view>
+            <text class="arrow">></text>
+        </view>
+        <view bindtap="{{form.class?'onOpenSpecPicker':''}}" class="form-item">
+            <text class="label required">专精</text>
+            <view class="value-wrap">
+                <block wx:if="{{form.spec}}">
+                    <image class="spec-icon-small" mode="aspectFit" src="/images/class/{{form.class}}-{{form.spec}}.jpg"></image>
+                    <text class="value">{{form.spec}}</text>
+                </block>
+                <text class="placeholder" wx:else>{{form.class?'请选择专精':'请先选择职业'}}</text>
+            </view>
+            <text class="arrow" wx:if="{{form.class}}">></text>
+        </view>
+        <view class="form-item">
+            <text class="label">装等</text>
+            <input bindinput="onItemLevelInput" class="input short" placeholder="0" type="number" value="{{form.item_level}}"></input>
+        </view>
+    </view>
+    <view class="tips">
+        <view class="icon">
+            <view class="icon-info-mini">
+                <text class="info-text">i</text>
+            </view>
+        </view>
+        <text>角色信息将用于活动报名</text>
+    </view>
+    <view class="footer-btns">
+        <button bindtap="onCancel" class="btn-cancel">取消</button>
+        <button bindtap="onSubmit" class="btn-save" loading="{{loading}}">保存</button>
+    </view>
+    <view class="delete-section" wx:if="{{isEdit}}">
+        <text bindtap="onDelete" class="delete-link">删除角色</text>
+    </view>
+</view>
+<view bindtap="onCloseClassPicker" class="picker-mask" wx:if="{{showClassPicker}}">
+    <view catchtap="stopPropagation" class="picker-content class-picker">
+        <view class="picker-header">
+            <text class="picker-title">选择职业</text>
+            <text bindtap="onCloseClassPicker" class="picker-close">×</text>
+        </view>
+        <view class="class-grid">
+            <view bindtap="onSelectClass" class="class-grid-item {{form.class===item.name?'selected':''}}" data-name="{{item.name}}" wx:for="{{classList}}" wx:key="name">
+                <image class="class-grid-icon" mode="aspectFit" src="{{item.icon}}"></image>
+                <text class="class-grid-name">{{item.name}}</text>
+            </view>
+        </view>
+    </view>
+</view>
+<view bindtap="onCloseSpecPicker" class="picker-mask" wx:if="{{showSpecPicker}}">
+    <view catchtap="stopPropagation" class="picker-content spec-picker">
+        <view class="picker-header">
+            <text class="picker-title">选择专精</text>
+            <text bindtap="onCloseSpecPicker" class="picker-close">×</text>
+        </view>
+        <view class="spec-list">
+            <view bindtap="onSelectSpec" class="spec-item {{form.spec===item?'selected':''}}" data-spec="{{item}}" wx:for="{{availableSpecs}}" wx:key="*this">
+                <image class="spec-icon" mode="aspectFit" src="/images/class/{{form.class}}-{{item}}.jpg"></image>
+                <text class="spec-name">{{item}}</text>
+            </view>
+        </view>
+    </view>
+</view>

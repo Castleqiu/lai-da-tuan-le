@@ -1,0 +1,201 @@
+<wxs src="./detail.wxs" module="util" />
+<view class="container">
+    <view class="loading-container" wx:if="{{loading}}">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+    </view>
+    <block wx:if="{{!loading&&activity}}">
+        <view class="header-card">
+            <view class="header-title-row">
+                <text class="activity-title">{{activity.name||activity.title}}</text>
+                <view class="header-tags">
+                    <text class="diff-tag" wx:if="{{activity.difficulty}}">{{activity.difficulty}}</text>
+                    <text class="loot-tag {{activity.loot_type}}">{{activity.loot_type==='roll'?'Roll':activity.loot_type==='g'?'G':'固'}}</text>
+                </view>
+            </view>
+            <text class="dungeon-subtitle" wx:if="{{activity.dungeon||activity.raid_name}}">{{activity.dungeon||activity.raid_name}}</text>
+            <view class="status-row">
+                <view class="status-badge status-{{activity.status}}">{{activity.status==='pending'?'待审核':activity.status==='approved'?'进行中':activity.status==='completed'?'已完成':activity.status==='cancelled'?'已取消':activity.status}}</view>
+            </view>
+        </view>
+        <view class="info-card">
+            <view class="info-item">
+                <view class="info-icon time-icon"></view>
+                <view class="info-content">
+                    <text class="info-label">开始时间</text>
+                    <text class="info-value">{{util.formatTime(activity.start_time)}}</text>
+                </view>
+            </view>
+            <view class="info-item">
+                <view class="info-icon member-icon"></view>
+                <view class="info-content">
+                    <text class="info-label">团队规模</text>
+                    <text class="info-value">{{(activity.assignedCount||0)}}/{{activity.max_members||40}} 人</text>
+                </view>
+            </view>
+        </view>
+        <view class="members-card" wx:if="{{activity.members&&activity.members.length>0}}">
+            <view class="card-title">团员信息<text class="member-count">{{(activity.assignedCount||0)}}/{{activity.max_members||40}}</text>
+            </view>
+            <view class="member-table">
+                <view class="member-header">
+                    <text class="member-col member-col-name">角色名</text>
+                    <text class="member-col member-col-server">服务器</text>
+                    <text class="member-col member-col-il">装等</text>
+                    <text class="member-col member-col-spec">专精</text>
+                </view>
+                <view class="member-row" wx:for="{{activity.members}}" wx:key="id">
+                    <text class="member-col member-col-name">{{item._d.name}}</text>
+                    <text class="member-col member-col-server">{{item._d.realm}}</text>
+                    <text class="member-col member-col-il">{{item._d.il}}</text>
+                    <text class="member-col member-col-spec">{{item._d.talent}}</text>
+                </view>
+            </view>
+        </view>
+        <view class="leader-card" wx:if="{{activity.leader_nickname}}">
+            <view class="card-title">团长信息</view>
+            <view class="leader-table">
+                <view class="member-header">
+                    <text class="member-col member-col-name">角色名</text>
+                    <text class="member-col member-col-server">服务器</text>
+                    <text class="member-col member-col-il">装等</text>
+                    <text class="member-col member-col-spec">专精</text>
+                </view>
+                <view class="member-row">
+                    <text class="member-col member-col-name">{{activity.leader_character?activity.leader_character.name:activity.leader_nickname}}</text>
+                    <text class="member-col member-col-server">{{activity.leader_character?activity.leader_character.realm:'-'}}</text>
+                    <text class="member-col member-col-il">{{activity.leader_character?activity.leader_character.il:'-'}}</text>
+                    <text class="member-col member-col-spec">{{activity.leader_character?activity.leader_character.talent:'-'}}</text>
+                </view>
+            </view>
+        </view>
+        <view class="squad-card" wx:if="{{activity.squads&&activity.squads.length>0}}">
+            <view class="card-title">
+                <text>职业需求</text>
+                <block wx:if="{{activity.isLeader}}">
+                    <block wx:if="{{!isSquadMode}}">
+                        <view bindtap="onEnterSquadMode" class="squad-btn {{activity.hasAllAssigned?'squad-btn-done':'squad-btn-pending'}}">排团</view>
+                    </block>
+                    <block wx:else>
+                        <view class="squad-actions">
+                            <text bindtap="onCancelSquadMode" class="squad-cancel">取消</text>
+                            <view bindtap="onConfirmSquadMode" class="squad-btn squad-btn-confirm">确定排团</view>
+                        </view>
+                    </block>
+                </block>
+            </view>
+            <view class="squad-list">
+                <view class="squad" wx:for="{{activity.squads}}" wx:for-index="squadIdx" wx:for-item="squad" wx:key="id">
+                    <view class="squad-header">
+                        <text class="squad-name">{{squad.name}}</text>
+                        <text class="squad-count">{{squad.filledCount}}/5</text>
+                    </view>
+                    <view class="squad-slots">
+                        <view class="slot {{item.class?'filled':'empty'}} {{!item.assigned?'unassigned':''}}" data-slot="{{slotIdx}}" data-squad="{{squadIdx}}" wx:for="{{squad.slots}}" wx:for-index="slotIdx" wx:key="index" bindtap="{{isSquadMode&&item.class?'onSlotAssignTap':''}}">
+                            <block wx:if="{{item.class}}">
+                                <!-- 占坑 -->
+                                <block wx:if="{{item.assignedMember && item.assignedMember.hold}}">
+                                    <image class="slot-icon" mode="aspectFit" src="/images/class/role-hold.png"></image>
+                                    <text class="slot-text">占坑</text>
+                                </block>
+                                <block wx:elif="{{item.hold}}">
+                                    <image class="slot-icon" mode="aspectFit" src="/images/class/role-hold.png"></image>
+                                    <text class="slot-text">占坑</text>
+                                </block>
+                                <!-- 职能槽位 -->
+                                <block wx:elif="{{item.role}}">
+                                    <image class="slot-icon" mode="aspectFit" src="{{item.icon}}"></image>
+                                    <text class="slot-text assigned-name" wx:if="{{item.assignedMember && item.assignedMember.character_name}}">{{item.assignedMember.character_name}}</text>
+                                    <text class="slot-text" wx:else>{{item.spec || item.class}}</text>
+                                </block>
+                                <!-- class+spec 槽位 -->
+                                <block wx:else>
+                                    <image class="slot-icon" mode="aspectFit" src="/images/class/{{item.class}}-{{item.spec}}.jpg"></image>
+                                    <text class="slot-text assigned-name" wx:if="{{item.assignedMember && item.assignedMember.character_name}}">{{item.assignedMember.character_name}}</text>
+                                    <text class="slot-text" wx:else>{{item.spec || item.class}}</text>
+                                </block>
+                                <text catchtap="onRemoveSlot" class="slot-remove" data-slot="{{slotIdx}}" data-squad="{{squadIdx}}" wx:if="{{activity.isLeader}}">✕</text>
+                            </block>
+                            <block wx:else>
+                                <text class="slot-plus">+</text>
+                                <text class="slot-empty-text">缺人</text>
+                            </block>
+                        </view>
+                    </view>
+                </view>
+            </view>
+        </view>
+        <view class="desc-card" wx:if="{{activity.description}}">
+            <view class="card-title">活动说明</view>
+            <text class="desc-text">{{activity.description}}</text>
+        </view>
+        <view class="bottom-bar">
+            <block wx:if="{{activity.isLeader}}">
+                <button bindtap="onEditActivity" class="btn-manage">编辑活动</button>
+                <button bindtap="onNotifyMembers" class="btn-notify">通知团员</button>
+                <button bindtap="onCancelActivity" class="btn-cancel-activity">取消活动</button>
+                <button class="btn-share" openType="share">分享活动</button>
+            </block>
+            <block wx:else>
+                <view class="join-section" wx:if="{{activity.hasJoined}}">
+                    <view class="joined-hint">已报名 {{activity.joinedCharacter.name||activity.joinedCharacter.character_name||''}}</view>
+                    <button bindtap="onCancelJoin" class="btn-cancel">取消报名</button>
+                </view>
+                <button bindtap="onOpenJoinModal" class="btn-join {{activity.canJoin?'':'disabled'}}" disabled="{{!activity.canJoin}}" wx:else>{{activity.joinBtnText||'立即报名'}}</button>
+            </block>
+        </view>
+    </block>
+    <view bindtap="onCloseJoinModal" class="modal-mask" wx:if="{{showJoinModal}}"></view>
+    <view class="join-modal" wx:if="{{showJoinModal}}">
+        <view class="modal-header">
+            <text class="modal-title">选择报名角色</text>
+            <text bindtap="onCloseJoinModal" class="modal-close">×</text>
+        </view>
+        <view class="modal-body">
+            <view class="character-list">
+                <view bindtap="onSelectCharacter" class="character-item {{selectedCharacter&&selectedCharacter.id===item.id?'selected':''}}" data-id="{{item.id||item._id}}" wx:for="{{myCharacters}}" wx:key="id">
+                    <image class="char-avatar" mode="aspectFit" src="/images/class/{{item.class_name}}.png"></image>
+                    <view class="char-info">
+                        <text class="char-name">{{item.name||item.character_name}}</text>
+                        <text class="char-detail">{{item.class_name}} · {{item.talent_name}}</text>
+                    </view>
+                    <view class="char-check {{selectedCharacter&&selectedCharacter.id===item.id?'checked':''}}">
+                        <view class="check-stem"></view>
+                        <view class="check-kick"></view>
+                    </view>
+                </view>
+            </view>
+            <button bindtap="onConfirmJoin" class="btn-confirm">确认报名</button>
+        </view>
+    </view>
+    <view bindtap="onCloseMemberPicker" class="modal-mask" wx:if="{{showMemberPicker}}" style="z-index:200"></view>
+    <view class="member-picker" wx:if="{{showMemberPicker}}">
+        <view class="picker-header">
+            <text class="picker-title">选择团员</text>
+            <view class="picker-subtitle" wx:if="{{pickingSlot}}">{{pickingSlot.label}}</view>
+            <text bindtap="onCloseMemberPicker" class="picker-close">×</text>
+        </view>
+        <view class="picker-body">
+            <view class="member-picker-list">
+                <view wx:if="{{availableMembers.length===0}}" class="member-picker-empty">
+                    <text class="member-picker-empty-text">暂无此专精的团员</text>
+                </view>
+                <view bindtap="onSelectMemberForSlot" class="member-picker-item {{item.disabled?'disabled':''}}" data-index="{{index}}" wx:for="{{availableMembers}}" wx:key="id">
+                    <image class="member-picker-avatar" mode="aspectFit" src="/images/class/{{item.character.class_name}}.png"></image>
+                    <view class="member-picker-info">
+                        <text class="member-picker-name">{{item.character.name||item.character.character_name||item.user.nickName||'未知用户'}}</text>
+                        <text class="member-picker-detail">{{item.character.class_name}}·{{item.character.talent_name}} {{item.character.item_level?'装等'+item.character.item_level:''}}</text>
+                    </view>
+                    <view class="member-picker-check {{item.selected?'checked':''}}">
+                        <view class="check-stem"></view>
+                        <view class="check-kick"></view>
+                    </view>
+                </view>
+            </view>
+            <view class="member-picker-hold" bindtap="onSelectHoldForSlot">
+                <image class="hold-icon-img" mode="aspectFit" src="/images/class/role-hold.png"></image>
+                <text class="hold-text">占坑</text>
+            </view>
+        </view>
+    </view>
+</view>

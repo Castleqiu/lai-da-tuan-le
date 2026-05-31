@@ -1,0 +1,14 @@
+// 时间格式化：去T、去秒
+function formatTime(timeStr) {
+  if (!timeStr) return '';
+  var result = timeStr;
+  result = result.replace('T', ' ');
+  var lastColon = result.lastIndexOf(':');
+  if (lastColon > 0 && result.length - lastColon <= 3) {
+    result = result.substring(0, lastColon);
+  }
+  return result;
+}
+module.exports = {
+  formatTime: formatTime
+};

@@ -1,0 +1,12 @@
+body{--primary:#1a1a1a;--primary-light:#666;--primary-dark:#1a1a1a;--danger:#666;--warning:#999;--success:#333;--text:#333;--text-secondary:#666;--text-light:#999;--bg:#f5f5f5;--border:#e0e0e0;--radius:16rpx; --shadow:0 2rpx 12rpx rgba(0,0,0,.06); background-color:var(--bg);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif }
+.btn-primary{background:linear-gradient(135deg,var(--primary) 0,var(--primary-dark) 100%);border-radius:44rpx; color:#fff;font-size:30rpx; font-weight:500 }
+.btn-primary::after{border:none }
+.btn-secondary{background:#f0f0f0;border-radius:44rpx; color:#666;font-size:30rpx  }
+.btn-secondary::after{border:none }
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow) }
+.page-container{padding:20rpx 30rpx  }
+.safe-bottom{padding-bottom:calc(20rpx + env(safe-area-inset-bottom))  }
+@-webkit-keyframes spin{to{-webkit-transform:rotate(1turn);transform:rotate(1turn) }
+}@keyframes spin{to{-webkit-transform:rotate(1turn);transform:rotate(1turn) }
+}.loading-spinner{-webkit-animation:spin 1s linear infinite;animation:spin 1s linear infinite;border:4rpx solid #f0f0f0; border-radius:50%;border-top:4rpx solid var(--primary); height:48rpx; width:48rpx  }
+::-webkit-scrollbar{display:none }

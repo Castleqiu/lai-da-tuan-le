@@ -1,0 +1,17 @@
+// 时间格式化：去T、去秒
+function formatTime(timeStr) {
+  if (!timeStr) return '';
+  var result = timeStr;
+  // 去掉 ISO 格式中的 T
+  result = result.replace('T', ' ');
+  // 去掉秒部分 - 找最后一个冒号
+  var lastColon = result.lastIndexOf(':');
+  if (lastColon > 0 && result.length - lastColon <= 3) {
+    result = result.substring(0, lastColon);
+  }
+  return result;
+}
+
+module.exports = {
+  formatTime: formatTime
+};

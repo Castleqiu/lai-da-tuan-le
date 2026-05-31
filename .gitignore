@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+miniprogram_npm/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Private config (contains personal dev settings)
+project.private.config.json
+
+# Logs
+*.log
+npm-debug.log*

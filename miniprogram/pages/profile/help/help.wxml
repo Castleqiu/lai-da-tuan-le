@@ -1,0 +1,14 @@
+<view class="container">
+    <view class="faq-list">
+        <view class="faq-item" wx:for="{{faqs}}" wx:key="q">
+            <view class="faq-q">
+                <text class="q-mark">Q</text>
+                <text class="q-text">{{item.q}}</text>
+            </view>
+            <view class="faq-a">
+                <text class="a-mark">A</text>
+                <text class="a-text">{{item.a}}</text>
+            </view>
+        </view>
+    </view>
+</view>

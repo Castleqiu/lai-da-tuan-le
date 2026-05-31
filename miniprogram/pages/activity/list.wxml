@@ -1,0 +1,49 @@
+<wxs src="./list.wxs" module="util" />
+<view class="list-container">
+    <view class="list-header">
+        <text class="header-title">进行中的开团</text>
+    </view>
+    <view class="activity-list">
+        <view bindtap="onActivityTap" class="activity-card" data-id="{{item.id}}" wx:for="{{activities}}" wx:key="id">
+            <view class="card-header">
+                <view class="header-title-row">
+                    <text class="activity-title">{{item.title||item.name}}</text>
+                    <view class="header-tags">
+                        <text class="diff-tag" wx:if="{{item.difficulty}}">{{item.difficulty}}</text>
+                        <text class="loot-tag {{item.loot_type}}">{{item.loot_type==='roll'?'Roll':item.loot_type==='g'?'G':'固'}}</text>
+                    </view>
+                </view>
+                <text class="dungeon-subtitle" wx:if="{{item.dungeon}}">{{item.dungeon}}</text>
+            </view>
+            <view class="card-body">
+                <view class="info-item">
+                    <view class="info-icon time-icon"></view>
+                    <text class="time">{{util.formatTime(item.start_time)}}</text>
+                </view>
+                <view class="info-item">
+                    <view class="info-icon member-icon"></view>
+                    <text class="members">{{(item.assigned_count||0)}}/{{item.max_members||40}}</text>
+                </view>
+            </view>
+            <view class="card-footer" wx:if="{{item.description}}">
+                <text class="desc">{{item.description}}</text>
+            </view>
+        </view>
+    </view>
+    <view class="loading-more" wx:if="{{loading&&activities.length>0}}">
+        <text>加载中...</text>
+    </view>
+    <view class="no-more" wx:if="{{!hasMore&&activities.length>0}}">
+        <text>没有更多活动了</text>
+    </view>
+    <view class="empty-state" wx:if="{{activities.length===0&&!loading}}">
+        <view class="empty-icon">
+            <view class="icon-list-empty">
+                <view class="list-line"></view>
+                <view class="list-line"></view>
+                <view class="list-line"></view>
+            </view>
+        </view>
+        <text class="empty-text">暂无进行中的开团</text>
+    </view>
+</view>

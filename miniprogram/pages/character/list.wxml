@@ -1,0 +1,66 @@
+<view class="container">
+    <view class="page-header">
+        <text class="page-title">我的角色</text>
+        <view bindtap="onAddCharacter" class="btn-add">
+            <text class="add-icon">+</text>
+            <text>添加角色</text>
+        </view>
+    </view>
+    <view class="tips-section" wx:if="{{characters.length===0&&!loading}}">
+        <view class="tips-icon">
+            <view class="icon-bulb">
+                <view class="bulb-top"></view>
+                <view class="bulb-base"></view>
+            </view>
+        </view>
+        <text class="tips-text">添加游戏角色后，可以快速报名参加活动</text>
+    </view>
+    <view class="character-list" wx:if="{{characters.length>0}}">
+        <view class="character-card" wx:for="{{characters}}" wx:key="id">
+            <view class="default-badge" wx:if="{{item.is_default}}">默认</view>
+            <view class="character-header">
+                <image class="character-avatar" mode="aspectFill" src="/images/class/{{item.class_name}}-{{item.talent_name}}.jpg" wx:if="{{item.class_name&&item.talent_name}}"></image>
+                <image class="character-avatar" mode="aspectFill" src="/images/default-avatar.png" wx:else></image>
+                <view class="character-info">
+                    <text class="character-name">{{item.name}}</text>
+                    <view class="character-tags">
+                        <text class="tag tag-class">{{item.class_name}}</text>
+                        <text class="tag tag-talent">{{item.talent_name}}</text>
+                        <text class="tag tag-il">{{item.item_level}}装等</text>
+                    </view>
+                </view>
+                <image class="role-icon" mode="aspectFit" src="/images/class/{{item.class_name}}.png" wx:if="{{item.class_name}}"></image>
+            </view>
+            <view class="character-details">
+                <view class="detail-item">
+                    <text class="detail-label">专精</text>
+                    <text class="detail-value">{{item.talent_name}}</text>
+                </view>
+                <view class="detail-item">
+                    <text class="detail-label">装等</text>
+                    <text class="detail-value">{{item.item_level}}</text>
+                </view>
+            </view>
+            <view class="character-actions">
+                <button bindtap="onEditCharacter" class="btn-action btn-edit" data-id="{{item.id}}">编辑</button>
+                <button bindtap="onSetMain" class="btn-action btn-default {{item.is_default?'active':''}}" data-id="{{item.id}}">{{item.is_default?'默认角色':'设为默认'}}</button>
+                <button bindtap="onDeleteCharacter" class="btn-action btn-delete" data-id="{{item.id}}">删除</button>
+            </view>
+        </view>
+    </view>
+    <view class="empty-state" wx:if="{{characters.length===0&&!loading}}">
+        <view class="empty-icon">
+            <view class="icon-user-big">
+                <view class="big-head"></view>
+                <view class="big-body"></view>
+            </view>
+        </view>
+        <text class="empty-text">暂无角色</text>
+        <text class="empty-hint">添加你的第一个游戏角色吧</text>
+        <button bindtap="onAddCharacter" class="btn-add-empty">添加角色</button>
+    </view>
+    <view class="loading-container" wx:if="{{loading}}">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+    </view>
+</view>

@@ -1,0 +1,56 @@
+{
+  "entryPagePath": "pages/index/index",
+  "pages": [
+    "pages/index/index",
+    "pages/activity/list",
+    "pages/activity/detail",
+    "pages/activity/create",
+    "pages/calendar/calendar",
+    "pages/character/list",
+    "pages/character/add",
+    "pages/profile/index",
+    "pages/profile/activities",
+    "pages/profile/messages",
+    "pages/auth/login",
+    "pages/admin/dashboard",
+    "pages/profile/settings/settings",
+    "pages/profile/help/help",
+    "pages/profile/about/about",
+    "pages/webview/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#1a1a1a",
+    "navigationBarTitleText": "Identity水友（社区）团",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f5f5"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#999999",
+    "selectedColor": "#1a1a1a",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/calendar/calendar",
+        "text": "日历"
+      },
+      {
+        "pagePath": "pages/profile/messages",
+        "text": "消息"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

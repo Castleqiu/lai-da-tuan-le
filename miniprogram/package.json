@@ -1,0 +1,8 @@
+{
+  "name": "来打团了-miniprogram",
+  "version": "1.0.0",
+  "description": "来打团了小程序",
+  "dependencies": {
+    "@babel/runtime": "^7.20.0"
+  }
+}

@@ -1,0 +1,65 @@
+<view class="container">
+    <view class="page-header">
+        <view class="header-left">
+            <view class="title-wrap">
+                <view class="title-dot"></view>
+                <text class="page-title">消息中心</text>
+            </view>
+            <text class="unread-badge" wx:if="{{unreadCount>0}}">{{unreadCount}}条未读</text>
+        </view>
+        <view class="header-actions" wx:if="{{messageList.length>0}}">
+            <view bindtap="clearRead" class="mark-all-btn">
+                <text>清空已读</text>
+            </view>
+            <view bindtap="markAllRead" class="mark-all-btn">
+                <view class="check-icon">
+                    <view class="check-stem"></view>
+                    <view class="check-kick"></view>
+                </view>
+                <text>全部已读</text>
+            </view>
+        </view>
+    </view>
+    <view class="message-list" wx:if="{{messageList.length>0}}">
+        <view bindtap="viewMessage" class="message-item {{item.is_read?'read':'unread'}} {{item.type}}" data-id="{{item.id}}" data-index="{{index}}" wx:for="{{messageList}}" wx:key="id">
+            <view class="message-icon" style="background:{{item.color||'#f5f5f5'}}">
+                <text class="icon-emoji">{{item.iconEmoji||'📢'}}</text>
+            </view>
+            <view class="message-content">
+                <view class="message-header">
+                    <text class="message-title">{{item.title}}</text>
+                    <text class="message-time">{{item.timeStr||item.created_at}}</text>
+                </view>
+                <text class="message-body">{{item.content}}</text>
+                <view catchtap="stopPropagation" class="message-actions" wx:if="{{(item.type==='registration_pending'||item.type==='activity_pending'||item.title==='新报名待审核')}}">
+                    <block wx:if="{{!item.is_read}}">
+                        <button bindtap="onApprove" class="btn-approve" data-id="{{item.id}}" data-index="{{index}}" data-activity-id="{{item.related_id}}" disabled="{{processingId===item.id}}" loading="{{processingId===item.id}}" size="mini">同意</button>
+                        <button bindtap="onReject" class="btn-reject" data-id="{{item.id}}" data-index="{{index}}" data-activity-id="{{item.related_id}}" disabled="{{processingId===item.id}}" loading="{{processingId===item.id}}" size="mini">拒绝</button>
+                    </block>
+                    <text class="handle-status" wx:else>已审核</text>
+                </view>
+            </view>
+            <view class="unread-dot" wx:if="{{!item.is_read}}"></view>
+            <view catchtap="deleteMessage" class="delete-btn" data-index="{{index}}">
+                <view class="icon-trash">
+                    <view class="trash-body"></view>
+                    <view class="trash-lid"></view>
+                </view>
+            </view>
+        </view>
+    </view>
+    <view class="empty-state" wx:else>
+        <view class="empty-icon">
+            <view class="icon-envelope">
+                <view class="env-body"></view>
+                <view class="env-flap"></view>
+            </view>
+        </view>
+        <text class="empty-text">暂无消息</text>
+        <text class="empty-tips">活动通知将显示在这里</text>
+    </view>
+    <view class="loading-container" wx:if="{{loading}}">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+    </view>
+</view>

@@ -1,0 +1,16 @@
+<view class="tab-bar">
+    <view wx:for="{{list}}" wx:key="index" bindtap="switchTab" class="tab-item {{selected===index?'active':''}}" data-index="{{index}}">
+        <view class="tab-icon-box">
+            <text wx:if="{{index===0}}" class="tab-emoji {{selected===index?'active':''}}">🏠</text>
+            <text wx:if="{{index===1}}" class="tab-emoji {{selected===index?'active':''}}">📅</text>
+            <view wx:if="{{index===2}}" class="icon-msg-wrap">
+                <text class="tab-emoji {{selected===index?'active':''}}">💬</text>
+                <view wx:if="{{unreadCount>0}}" class="tab-badge">
+                    <text>{{unreadCount>99?'99+':unreadCount}}</text>
+                </view>
+            </view>
+            <text wx:if="{{index===3}}" class="tab-emoji {{selected===index?'active':''}}">👤</text>
+        </view>
+        <text class="tab-text">{{item.text}}</text>
+    </view>
+</view>

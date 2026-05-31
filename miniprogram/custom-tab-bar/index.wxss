@@ -1,0 +1,10 @@
+.tab-bar{background:#fff;border-top:1rpx solid #eee;bottom:0;display:-webkit-flex;display:flex;left:0;padding:8rpx 0 calc(8rpx + env(safe-area-inset-bottom));position:fixed;right:0;z-index:9999}
+.tab-item{-webkit-align-items:center;align-items:center;display:-webkit-flex;display:flex;-webkit-flex:1;flex:1;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;gap:4rpx}
+.tab-icon-box{-webkit-align-items:center;align-items:center;display:-webkit-flex;display:flex;height:48rpx;-webkit-justify-content:center;justify-content:center;position:relative;width:48rpx}
+.tab-emoji{font-size:40rpx;line-height:1;-webkit-filter:grayscale(100%);filter:grayscale(100%)}
+.tab-emoji.active{-webkit-filter:grayscale(100%) brightness(0.3);filter:grayscale(100%) brightness(0.3)}
+.icon-msg-wrap{position:relative}
+.tab-text{color:#999;font-size:20rpx;line-height:1}
+.tab-item.active .tab-text{color:#1a1a1a;font-weight:600}
+.tab-badge{background:#ff3b30;border-radius:20rpx;color:#fff;font-size:20rpx;height:32rpx;line-height:32rpx;min-width:32rpx;padding:0 6rpx;position:absolute;right:-16rpx;text-align:center;top:-8rpx;white-space:nowrap;box-sizing:border-box}
+.tab-badge text{color:#fff;font-size:20rpx}

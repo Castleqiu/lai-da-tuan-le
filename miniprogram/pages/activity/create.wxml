@@ -1,0 +1,197 @@
+<view class="create-container">
+    <view class="form-card">
+        <view class="card-title">基本信息</view>
+        <view class="form-item">
+            <text class="label">活动标题</text>
+            <input bindinput="onTitleInput" placeholder="例如：王宫速通团" value="{{form.title}}"></input>
+        </view>
+        <view bindtap="onSelectDungeon" class="form-item">
+            <text class="label">副本</text>
+            <text class="value {{form.dungeon?'':'placeholder'}}">{{form.dungeon||'请选择'}}</text>
+            <text class="arrow">→</text>
+        </view>
+        <view bindtap="onSelectDifficulty" class="form-item">
+            <text class="label">难度</text>
+            <text class="value">{{form.difficulty}}</text>
+            <text class="arrow">→</text>
+        </view>
+        <view bindtap="onSelectDate" class="form-item">
+            <text class="label">开始日期</text>
+            <text class="value">{{form.start_date}}</text>
+            <text class="arrow">→</text>
+        </view>
+        <view bindtap="onSelectTime" class="form-item">
+            <text class="label">开始时间</text>
+            <text class="value">{{form.start_time}}</text>
+            <text class="arrow">→</text>
+        </view>
+        <view bindtap="onSelectLootType" class="form-item">
+            <text class="label">分配方式</text>
+            <text class="value">{{lootTypeLabel}}</text>
+            <text class="arrow">→</text>
+        </view>
+        <view bindtap="onSelectMaxMembers" class="form-item">
+            <text class="label">人数上限</text>
+            <text class="value {{form.max_members>0?'':'placeholder'}}">{{form.max_members>0?form.max_members+'人':'请选择'}}</text>
+            <text class="arrow">→</text>
+        </view>
+    </view>
+    <view class="form-card">
+        <view class="card-title">
+            <text>职业需求</text>
+            <text class="subtitle">点击位置配置职业</text>
+        </view>
+        <view class="squad-list">
+            <view class="squad" wx:for="{{squads}}" wx:for-index="squadIdx" wx:for-item="squad" wx:key="id">
+                <view class="squad-header">
+                    <text class="squad-name">{{squad.name}}</text>
+                    <text class="squad-count">{{squad.filledCount||0}}/5</text>
+                </view>
+                    <view class="squad-slots">
+                    <view bindlongpress="onSlotLongPress" bindtap="onSlotTap" class="slot {{item.class?'filled':'empty'}}" data-slot="{{slotIdx}}" data-squad="{{squadIdx}}" wx:for="{{squad.slots}}" wx:for-index="slotIdx" wx:key="index">
+                        <block wx:if="{{item.class}}">
+                            <block wx:if="{{item.role}}">
+                                <image class="slot-icon" mode="aspectFit" src="{{item.icon}}"></image>
+                            </block>
+                            <block wx:elif="{{item.hold}}">
+                                <image class="slot-icon" mode="aspectFit" src="/images/class/role-hold.png"></image>
+                            </block>
+                            <block wx:else>
+                                <image class="slot-icon" mode="aspectFit" src="/images/class/{{item.class}}-{{item.spec}}.jpg"></image>
+                            </block>
+                            <text class="slot-text">{{item.class}}</text>
+                            <text catchtap="onClearSlot" class="slot-remove" data-slot="{{slotIdx}}" data-squad="{{squadIdx}}">✕</text>
+                        </block>
+                        <block wx:else>
+                            <text class="slot-plus">+</text>
+                            <text class="slot-empty-text">缺人</text>
+                        </block>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+    <view class="form-card">
+        <view class="card-title">活动说明</view>
+        <textarea bindinput="onDescriptionInput" maxlength="500" placeholder="请输入活动说明，如装等要求、团队规则等" value="{{form.description}}"></textarea>
+        <text class="word-count">{{form.description.length||0}}/500</text>
+    </view>
+    <view class="tips">
+        <text class="info-icon"></text>
+        <text>点击小队位置添加职业-专精需求，未配置的位置表示缺人</text>
+    </view>
+    <view class="footer-btns">
+        <button bindtap="onReset" class="btn-reset" wx:if="{{!isEdit}}">重置</button>
+        <button bindtap="onSubmit" class="btn-submit" loading="{{loading}}">{{isEdit?'保存修改':'提交审核'}}</button>
+    </view>
+</view>
+<view bindtap="onCancelDungeon" class="picker-mask" wx:if="{{showDungeonModal}}">
+    <view catchtap="stopPropagation" class="picker-content">
+        <view class="picker-title">选择副本（可多选）</view>
+        <view class="dungeon-list">
+            <view bindtap="onToggleDungeon" class="dungeon-item {{dungeonChecked[index]?'selected':''}}" data-index="{{index}}" wx:for="{{dungeons}}" wx:key="code">
+                <text class="dungeon-name">{{item.name}}</text>
+                <text class="dungeon-check">{{dungeonChecked[index]?'●':''}}</text>
+            </view>
+        </view>
+        <view class="picker-btns">
+            <button bindtap="onCancelDungeon" class="btn-cancel">取消</button>
+            <button bindtap="onConfirmDungeon" class="btn-confirm">确定</button>
+        </view>
+    </view>
+</view>
+<view bindtap="onDateCancel" class="picker-mask" wx:if="{{showDatePicker}}">
+    <view catchtap="stopPropagation" class="picker-content">
+        <picker-view bindchange="onDateChange" value="{{dateValue}}">
+            <picker-view-column>
+                <view wx:for="{{years}}" wx:key="*this">{{item}}年</view>
+            </picker-view-column>
+            <picker-view-column>
+                <view wx:for="{{months}}" wx:key="*this">{{item}}月</view>
+            </picker-view-column>
+            <picker-view-column>
+                <view wx:for="{{days}}" wx:key="*this">{{item}}日</view>
+            </picker-view-column>
+        </picker-view>
+        <view class="picker-btns">
+            <button bindtap="onDateCancel" class="btn-cancel">取消</button>
+            <button bindtap="onDateConfirm" class="btn-confirm">确定</button>
+        </view>
+    </view>
+</view>
+<view bindtap="onTimeCancel" class="picker-mask" wx:if="{{showTimePicker}}">
+    <view catchtap="stopPropagation" class="picker-content">
+        <picker-view bindchange="onTimeChange" value="{{timeValue}}">
+            <picker-view-column>
+                <view wx:for="{{hours}}" wx:key="*this">{{item}}时</view>
+            </picker-view-column>
+            <picker-view-column>
+                <view wx:for="{{minutes}}" wx:key="*this">{{item}}分</view>
+            </picker-view-column>
+            <picker-view-column>
+                <view wx:for="{{seconds}}" wx:key="*this">{{item}}秒</view>
+            </picker-view-column>
+        </picker-view>
+        <view class="picker-btns">
+            <button bindtap="onTimeCancel" class="btn-cancel">取消</button>
+            <button bindtap="onTimeConfirm" class="btn-confirm">确定</button>
+        </view>
+    </view>
+</view>
+<view bindtap="onCloseClassPicker" class="picker-mask" wx:if="{{showClassPicker}}">
+    <view catchtap="stopPropagation" class="picker-content class-picker">
+        <view class="picker-header">
+            <text class="picker-title">选择职业</text>
+            <text bindtap="onCloseClassPicker" class="picker-close">✕</text>
+        </view>
+        <view class="class-grid">
+            <view bindtap="onSelectClass" class="class-grid-item" data-name="{{item.name}}" wx:for="{{classData}}" wx:key="name">
+                <image class="class-grid-icon" mode="aspectFit" src="{{item.icon}}"></image>
+                <text class="class-grid-name">{{item.name}}</text>
+            </view>
+        </view>
+        <view class="picker-divider"></view>
+        <view class="picker-section-title">职能</view>
+        <view class="role-grid">
+            <view bindtap="onSelectRole" class="class-grid-item role-item" data-role="{{item.name}}" wx:for="{{roles}}" wx:key="name">
+                <image class="role-icon-img" mode="aspectFit" src="{{item.icon}}"></image>
+                <text class="class-grid-name">{{item.name}}</text>
+            </view>
+        </view>
+        <view class="picker-divider"></view>
+        <view bindtap="onSelectHold" class="class-grid-item hold-item">
+            <image class="role-icon-img" mode="aspectFit" src="/images/class/role-hold.png"></image>
+            <text class="class-grid-name">占坑</text>
+        </view>
+    </view>
+</view>
+<view bindtap="onCloseSpecPicker" class="picker-mask" wx:if="{{showSpecPicker}}">
+    <view catchtap="stopPropagation" class="picker-content spec-picker">
+        <view class="picker-header">
+            <text class="picker-title">选择专精</text>
+            <text bindtap="onCloseSpecPicker" class="picker-close">✕</text>
+        </view>
+        <view class="spec-list">
+            <view bindtap="onSelectSpec" class="spec-item" data-spec="{{item}}" wx:for="{{availableSpecs}}" wx:key="*this">
+                <image class="spec-icon" mode="aspectFit" src="/images/class/{{selectedClass}}-{{item}}.jpg"></image>
+                <text class="spec-name">{{item}}</text>
+            </view>
+        </view>
+    </view>
+</view>
+<view bindtap="onCancelSubmit" class="modal-mask" wx:if="{{showSubmitModal}}">
+    <view catchtap="stopPropagation" class="modal-content">
+        <view class="modal-title">{{isEdit?'确认保存':'确认提交'}}</view>
+        <view class="modal-body">
+            <text>{{isEdit?'确认保存修改后的活动信息？':'提交后将进入审核流程，请确认信息填写正确'}}</text>
+            <view class="confirm-info">
+                <text>副本：{{form.dungeon}}</text>
+                <text>时间：{{form.start_date}} {{form.start_time}}</text>
+            </view>
+        </view>
+        <view class="modal-footer">
+            <button bindtap="onCancelSubmit" class="btn-cancel">取消</button>
+            <button bindtap="onConfirmSubmit" class="btn-confirm">确认</button>
+        </view>
+    </view>
+</view>

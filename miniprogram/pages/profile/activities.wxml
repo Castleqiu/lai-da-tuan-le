@@ -1,0 +1,63 @@
+<wxs src="./activities.wxs" module="util" />
+<view class="container">
+    <view class="tab-bar">
+        <view bindtap="switchTab" class="tab-item {{activeTab==='joined'?'active':''}}" data-tab="joined">
+            <text>已报名</text>
+        </view>
+        <view bindtap="switchTab" class="tab-item {{activeTab==='created'?'active':''}}" data-tab="created">
+            <text>已发布</text>
+        </view>
+    </view>
+    <view class="activity-list" wx:if="{{activityList.length>0}}">
+        <view bindtap="goToDetail" class="activity-card" data-id="{{item.id}}" wx:for="{{activityList}}" wx:key="id">
+            <view class="card-header">
+                <view class="header-title-row">
+                    <text class="activity-title">{{item.title||item.name}}</text>
+                    <view class="header-tags">
+                        <text class="diff-tag" wx:if="{{item.difficulty}}">{{item.difficulty}}</text>
+                        <text class="loot-tag {{item.loot_type}}">{{item.loot_type==='roll'?'Roll':item.loot_type==='g'?'G':'固'}}</text>
+                        <view class="status-tag {{item.status}}" wx:if="{{activeTab==='joined'}}">
+                            <text>{{item.status==='pending'?'活动待审':item.status==='approved'?item.my_status==='confirmed'?'报名成功':'报名待审':item.status==='completed'?'已完成':'已取消'}}</text>
+                        </view>
+                    </view>
+                </view>
+                <text class="dungeon-subtitle" wx:if="{{item.dungeon}}">{{item.dungeon}}</text>
+            </view>
+            <view class="card-body">
+                <view class="info-item">
+                    <view class="info-icon time-icon"></view>
+                    <text class="time">{{util.formatTime(item.start_time)}}</text>
+                </view>
+                <view class="info-item">
+                    <view class="info-icon member-icon"></view>
+                    <text class="members">{{(item.assigned_count||0)}}/{{item.max_members||40}}</text>
+                </view>
+            </view>
+            <view class="card-footer" wx:if="{{item.description}}">
+                <text class="desc">{{item.description}}</text>
+            </view>
+        </view>
+        <view class="load-more" wx:if="{{hasMore&&!loading}}">
+            <text bindtap="loadData">点击加载更多</text>
+        </view>
+        <view class="no-more" wx:if="{{!hasMore&&activityList.length>5}}">
+            <text>已经到底了</text>
+        </view>
+    </view>
+    <view class="empty-state" wx:if="{{activityList.length===0&&!loading}}">
+        <view class="empty-icon">
+            <view class="icon-calendar-empty">
+                <view class="empty-cal-top"></view>
+                <view class="empty-cal-body"></view>
+            </view>
+        </view>
+        <text class="empty-text">暂无活动</text>
+        <text class="empty-hint">{{activeTab==='joined'?'快去报名参加感兴趣的活动吧':'点击右下角按钮发布你的第一个活动'}}</text>
+        <button bindtap="goToHome" class="btn-action" wx:if="{{activeTab==='joined'}}">去发现活动</button>
+        <button bindtap="goToCreate" class="btn-action" wx:if="{{activeTab==='created'}}">发布活动</button>
+    </view>
+    <view class="loading-container" wx:if="{{loading}}">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+    </view>
+</view>

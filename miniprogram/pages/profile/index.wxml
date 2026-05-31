@@ -1,0 +1,168 @@
+<view class="container">
+    <view class="user-card">
+        <view bindtap="{{userInfo.id?'':'goToLogin'}}" class="user-info">
+            <view class="avatar-wrap" wx:if="{{userInfo.id}}">
+                <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar"></button>
+                <image class="avatar" mode="aspectFill" src="{{userInfo.avatarUrl||'/images/default-avatar.png'}}"></image>
+            </view>
+            <image class="avatar" mode="aspectFill" src="/images/default-avatar.png" wx:else></image>
+            <input wx:if="{{userInfo.id}}" class="nickname-input" type="nickname" value="{{userInfo.nickName}}" bindchange="onNicknameChange" bindblur="onNicknameBlur" placeholder="点击设置昵称" />
+            <text class="nickname" wx:else>未登录</text>
+        </view>
+        <view bindtap="goToSettings" class="setting-icon">
+            <view class="icon-gear">
+                <view class="gear-ring"></view>
+                <view class="gear-dot"></view>
+            </view>
+        </view>
+    </view>
+    <view class="stats-card">
+        <view bindtap="goToMyActivities" class="stat-item">
+            <text class="stat-num">{{stats.joined||0}}</text>
+            <text class="stat-label">已报名</text>
+        </view>
+        <view bindtap="goToMyCreated" class="stat-item">
+            <text class="stat-num">{{stats.created||0}}</text>
+            <text class="stat-label">已发布</text>
+        </view>
+        <view bindtap="goToCharacters" class="stat-item">
+            <text class="stat-num">{{stats.characters||0}}</text>
+            <text class="stat-label">角色数</text>
+        </view>
+    </view>
+    <view class="menu-section">
+        <view class="section-title-wrap">
+            <view class="title-dot"></view>
+            <text class="section-title">我的功能</text>
+        </view>
+        <view class="menu-list">
+            <view bindtap="goToCharacters" class="menu-item">
+                <view class="menu-left">
+                    <view class="menu-icon-box">
+                        <view class="icon-user-mini">
+                            <view class="mini-head"></view>
+                            <view class="mini-body"></view>
+                        </view>
+                    </view>
+                    <text class="menu-title">我的角色</text>
+                </view>
+                <view class="menu-right">
+                    <text class="menu-value">{{stats.characters||0}}个角色</text>
+                    <text class="menu-arrow">›</text>
+                </view>
+            </view>
+            <view bindtap="goToMyActivities" class="menu-item">
+                <view class="menu-left">
+                    <view class="menu-icon-box">
+                        <view class="icon-calendar-mini">
+                            <view class="mini-cal-top"></view>
+                            <view class="mini-cal-body"></view>
+                        </view>
+                    </view>
+                    <text class="menu-title">我的活动</text>
+                </view>
+                <view class="menu-right">
+                    <text class="menu-arrow">›</text>
+                </view>
+            </view>
+            <view bindtap="goToMessages" class="menu-item">
+                <view class="menu-left">
+                    <view class="menu-icon-box">
+                        <view class="icon-bell-mini">
+                            <view class="mini-bell-top"></view>
+                            <view class="mini-bell-dot"></view>
+                        </view>
+                    </view>
+                    <text class="menu-title">消息中心</text>
+                </view>
+                <view class="menu-right">
+                    <view class="badge" wx:if="{{unreadCount>0}}">{{unreadCount}}</view>
+                    <text class="menu-arrow">›</text>
+                </view>
+            </view>
+            <view bindtap="goToAdmin" class="menu-item admin-item" wx:if="{{isAdmin}}">
+                <view class="menu-left">
+                    <view class="menu-icon-box">
+                        <view class="icon-shield">
+                            <view class="shield-shape"></view>
+                        </view>
+                    </view>
+                    <text class="menu-title">管理后台</text>
+                </view>
+                <view class="menu-right">
+                    <text class="menu-arrow">›</text>
+                </view>
+            </view>
+        </view>
+    </view>
+    <view class="menu-section">
+        <view class="section-title-wrap">
+            <view class="title-dot"></view>
+            <text class="section-title">更多</text>
+        </view>
+        <view class="menu-list">
+            <view bindtap="goToHelp" class="menu-item">
+                <view class="menu-left">
+                    <view class="menu-icon-box">
+                        <view class="icon-help">
+                            <text class="help-text">?</text>
+                        </view>
+                    </view>
+                    <text class="menu-title">使用帮助</text>
+                </view>
+                <view class="menu-right">
+                    <text class="menu-arrow">›</text>
+                </view>
+            </view>
+            <view bindtap="goToAbout" class="menu-item">
+                <view class="menu-left">
+                    <view class="menu-icon-box">
+                        <view class="icon-info">
+                            <text class="info-text">i</text>
+                        </view>
+                    </view>
+                    <text class="menu-title">关于我们</text>
+                </view>
+                <view class="menu-right">
+                    <text class="menu-arrow">›</text>
+                </view>
+            </view>
+            <view bindtap="contactService" class="menu-item">
+                <view class="menu-left">
+                    <view class="menu-icon-box">
+                        <view class="icon-chat">
+                            <view class="chat-bubble"></view>
+                            <view class="chat-dot"></view>
+                        </view>
+                    </view>
+                    <text class="menu-title">联系客服</text>
+                </view>
+                <view class="menu-right">
+                    <text class="menu-arrow">›</text>
+                </view>
+            </view>
+        </view>
+    </view>
+    <view class="logout-section" wx:if="{{userInfo.id}}">
+        <button bindtap="logout" class="btn-logout">退出登录</button>
+    </view>
+    <view bindtap="closeServiceModal" class="modal-mask" wx:if="{{showServiceModal}}">
+        <view catchtap="preventClose" class="modal-content">
+            <view class="modal-icon">
+                <view class="icon-chat-large">
+                    <view class="chat-bubble-lg"></view>
+                    <view class="chat-dot-lg"></view>
+                </view>
+            </view>
+            <text class="modal-title">联系客服</text>
+            <text class="modal-subtitle">遇到问题？添加客服QQ获取帮助</text>
+            <view class="qq-number-wrap">
+                <text class="qq-number">547239697</text>
+            </view>
+            <view class="modal-actions">
+                <button bindtap="copyQQ" class="btn-modal btn-modal-primary">复制QQ号</button>
+                <button bindtap="closeServiceModal" class="btn-modal btn-modal-secondary">关闭</button>
+            </view>
+        </view>
+    </view>
+</view>

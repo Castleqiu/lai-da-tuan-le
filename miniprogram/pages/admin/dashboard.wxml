@@ -1,0 +1,79 @@
+<view class="admin-container">
+    <view class="danger-zone">
+        <view class="danger-header">
+            <text class="danger-title">管理操作</text>
+            <text class="danger-hint">危险操作，谨慎使用</text>
+        </view>
+        <button bindtap="onClearAll" class="btn-danger">清空所有数据</button>
+    </view>
+    <view class="tab-bar">
+        <view bindtap="switchTab" class="tab-item {{activeTab==='pending'?'active':''}}" data-tab="pending">
+            <text>未审核</text>
+            <view class="tab-line" wx:if="{{activeTab==='pending'}}"></view>
+        </view>
+        <view bindtap="switchTab" class="tab-item {{activeTab==='approved'?'active':''}}" data-tab="approved">
+            <text>已审核</text>
+            <view class="tab-line" wx:if="{{activeTab==='approved'}}"></view>
+        </view>
+    </view>
+    <view class="activity-list">
+        <view class="activity-item" wx:for="{{activityList}}" wx:key="id">
+            <view class="item-header">
+                <text class="item-name">{{item.name}}</text>
+                <text class="loot-type {{item.loot_type}}">{{item.loot_type==='roll'?'Roll':item.loot_type==='g'?'G':'固'}}</text>
+            </view>
+            <view class="item-info">
+                <view class="info-row">
+                    <view class="info-icon-mini pin-icon"></view>
+                    <text class="info-text">{{item.dungeon}}</text>
+                </view>
+                <view class="info-row">
+                    <view class="info-icon-mini time-icon"></view>
+                    <text class="info-text">{{item.start_time}}</text>
+                </view>
+                <view class="info-row">
+                    <view class="info-icon-mini user-icon"></view>
+                    <text class="info-text">{{item.creator_nickname}}</text>
+                </view>
+                <view class="info-row">
+                    <view class="info-icon-mini member-icon"></view>
+                    <text class="info-text">{{activeTab==='approved'?(item.arranged_count||0):(item.joined_count||0)}}/{{item.max_members||40}} 人</text>
+                </view>
+            </view>
+            <view class="weight-section" wx:if="{{activeTab==='approved'}}">
+                <text class="weight-label">热门权重</text>
+                <view class="weight-control">
+                    <button bindtap="onDecreaseWeight" class="weight-btn minus" data-id="{{item.id}}" data-index="{{index}}">-</button>
+                    <text class="weight-value">{{item.weight||0}}</text>
+                    <button bindtap="onIncreaseWeight" class="weight-btn plus" data-id="{{item.id}}" data-index="{{index}}">+</button>
+                </view>
+                <text class="weight-hint">权重越高，首页热门排序越靠前</text>
+            </view>
+            <view class="item-actions">
+                <block wx:if="{{activeTab==='pending'}}">
+                    <button bindtap="onApprove" class="btn-approve" data-id="{{item.id}}">通过</button>
+                    <button bindtap="onReject" class="btn-reject" data-id="{{item.id}}">拒绝</button>
+                </block>
+                <block wx:if="{{activeTab==='approved'}}">
+                    <button bindtap="onCancelApproval" class="btn-cancel-approval" data-id="{{item.id}}">取消审核</button>
+                </block>
+                <button bindtap="onDelete" class="btn-delete" data-id="{{item.id}}">删除活动</button>
+            </view>
+        </view>
+    </view>
+    <view class="loading-state" wx:if="{{loading&&activityList.length===0}}">
+        <text>加载中...</text>
+    </view>
+    <view class="empty-state" wx:if="{{activityList.length===0&&!loading}}">
+        <view class="empty-icon">
+            <view class="icon-folder">
+                <view class="folder-body"></view>
+                <view class="folder-tab"></view>
+            </view>
+        </view>
+        <text class="empty-text">{{activeTab==='pending'?'暂无待审核活动':'暂无已审核活动'}}</text>
+    </view>
+    <view class="no-more" wx:if="{{!hasMore&&activityList.length>0}}">
+        <text>没有更多了</text>
+    </view>
+</view>

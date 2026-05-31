@@ -1,0 +1,32 @@
+<view class="login-container">
+    <view class="logo-section">
+        <image class="logo" mode="aspectFit" src="/images/logo.png"></image>
+        <text class="app-name">Identity水友（社区）团</text>
+        <text class="app-slogan">找团开团，一键搞定</text>
+    </view>
+    <view class="login-section">
+        <button bindtap="onWechatLogin" class="wechat-login-btn {{agreed?'':'disabled'}}" loading="{{loading}}" disabled="{{!agreed}}">
+            <view class="wechat-icon">
+                <view class="icon-chat-mini">
+                    <view class="chat-bubble"></view>
+                    <view class="chat-dot"></view>
+                </view>
+            </view>
+            <text>微信一键登录</text>
+        </button>
+        <view class="agreement-row" bindtap="onToggleAgree">
+            <view class="checkbox {{agreed?'checked':''}}">
+                <view wx:if="{{agreed}}" class="check-mark"></view>
+            </view>
+            <text class="agreement-text">
+                <text>同意</text>
+                <text catchtap="onUserAgreement" class="link">《用户协议》</text>
+                <text>和</text>
+                <text catchtap="onPrivacyPolicy" class="link">《隐私政策》</text>
+            </text>
+        </view>
+    </view>
+    <view class="footer">
+        <text>Copyright © 2025 IDENTITY Inc. All rights reserved.</text>
+    </view>
+</view>
